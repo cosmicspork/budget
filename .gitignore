@@ -1,0 +1,15 @@
+.DS_Store
+.wrangler
+node_modules
+dist
+.dev.vars
+
+# Bank exports and statements must never be committed. Invented test data
+# lives under test/fixtures/, which is the only place these are allowed.
+*.csv
+*.xls
+*.xlsx
+*.pdf
+*.zip
+*statement*
+!test/fixtures/**
