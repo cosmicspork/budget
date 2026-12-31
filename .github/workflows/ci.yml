@@ -1,0 +1,123 @@
+name: ci
+
+# A push to main runs the checks and, if they pass, deploys.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to a PR makes the older run pointless, so PR runs share a group
+# and cancel. Each push to main gets a group of its own: GitHub keeps only one
+# pending run per group, so a shared group would silently drop a queued main
+# run whenever another push landed behind it.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The page on its own: types, its unit tests, and that it builds.
+  spa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: spa
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run test
+      - run: bun run build
+
+  # The Worker serves the built page, so the page is built before the tests.
+  worker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+      - run: bun install --frozen-lockfile
+      - run: bun run build:spa
+      - run: bun run typecheck
+      - run: bun run test
+
+  # Runs get here in no set order, so an older push could otherwise deploy over a
+  # newer one. This is not a step of the deploy: only one deploy can wait at a
+  # time, and an older run joining the wait would push the newest one out of it.
+  newest:
+    needs: [spa, worker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      deploy: ${{ steps.newest.outputs.deploy }}
+    steps:
+      - name: Check that this is still the newest commit
+        id: newest
+        env:
+          REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          newest="$(git ls-remote "$REPOSITORY" refs/heads/main)"
+          if [ "${newest%%[[:space:]]*}" = "$GITHUB_SHA" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "main has moved on; the run for its newest commit deploys"
+          fi
+
+  # The hostname and the Access values identify the household, so they come
+  # from secrets, and nothing here may print them: the logs are public.
+  deploy:
+    needs: newest
+    if: needs.newest.outputs.deploy == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Queue deploys rather than cancelling one halfway.
+    concurrency:
+      group: deploy-main
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+      - run: bun install --frozen-lockfile
+      - run: bun run build:spa
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BUDGET_HOSTNAME: ${{ secrets.BUDGET_HOSTNAME }}
+          ACCESS_TEAM_DOMAIN: ${{ secrets.ACCESS_TEAM_DOMAIN }}
+          ACCESS_AUD: ${{ secrets.ACCESS_AUD }}
+        # Wrangler's output is never shown: on some failures it prints the
+        # token owner's email and account names, which masking does not cover.
+        run: |
+          for name in BUDGET_HOSTNAME ACCESS_TEAM_DOMAIN ACCESS_AUD; do
+            if [ -z "${!name}" ]; then
+              echo "$name is empty"
+              exit 1
+            fi
+          done
+          if ! bunx wrangler deploy \
+            --domain "$BUDGET_HOSTNAME" \
+            --var "ACCESS_TEAM_DOMAIN:$ACCESS_TEAM_DOMAIN" \
+            --var "ACCESS_AUD:$ACCESS_AUD" \
+            > "$RUNNER_TEMP/deploy.log" 2>&1; then
+            echo "deploy failed; run 'just deploy' locally to see why"
+            exit 1
+          fi
+          echo "deployed"
