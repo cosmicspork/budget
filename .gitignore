@@ -3,6 +3,11 @@
 node_modules
 dist
 .dev.vars
+.env
+.env.*
+
+# The design mockup is kept beside the code, not in it.
+docs/mockup/
 
 # Bank exports and statements must never be committed. Invented test data
 # lives under test/fixtures/, which is the only place these are allowed.

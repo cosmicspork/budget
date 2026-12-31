@@ -1,0 +1,35 @@
+{
+  "name": "budget",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+
+  // The app must only be reachable through the Access-protected custom
+  // domain. A workers.dev or preview URL would bypass Access entirely.
+  // There are no routes here: the deploy supplies the domain.
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // Supplied at deploy time. While either is empty every request is refused.
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": ""
+  },
+
+  "durable_objects": {
+    "bindings": [{ "name": "HOUSEHOLD", "class_name": "Household" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Household"] }],
+
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "budget" }],
+
+  // The page (spa/, built by `just build-spa`). The Worker always runs first,
+  // so no file is handed out before the Access check.
+  "assets": { "directory": "spa/dist", "binding": "ASSETS", "run_worker_first": true },
+
+  // The daily backup to R2. Cron triggers are in UTC.
+  "triggers": { "crons": ["23 2 * * *"] },
+
+  // Logs what the code logs, and not each request: an invocation log holds the
+  // address and headers of one, and so who is signed in.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
+}
