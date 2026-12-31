@@ -1,0 +1,7 @@
+
+  Date      ,  Details                           ,  Debit         ,  Credit        ,  Reference       ,  Balance         
+  08/06/26  ,  PAY-CEDAR DAIRY-MILK              ,      120.00    ,        0.00    ,  0000611200001   ,    48880.00      
+  09/06/26  ,  CASH MACHINE MARKET ROAD          ,     2000.00    ,        0.00    ,  0000611200002   ,    46880.00      
+  30/06/26  ,  INTEREST NOTICE                   ,        0.00    ,        0.00    ,  0000000000000   ,    46880.00      
+  30/06/26  ,  XFER CR-ABCD0000037-SAMPLE HOLDER ,        0.00    ,    15000.50    ,  X000611200003   ,    61880.50      
+  30/06/26  ,  CARD MAPLE HARDWARE, UNIT 4       ,      250.00    ,        0.00    ,  0000611200004   ,    61630.50      

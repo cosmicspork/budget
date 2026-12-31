@@ -1,0 +1,6 @@
+[
+  { "date": "2026-11-30", "amountMinor": 200340, "description": "MONTHLY PAY EXAMPLE WORKS", "pending": false, "balanceMinor": 512075 },
+  { "date": "2026-12-02", "amountMinor": -4500, "description": "HARBOUR GYM MEMBERSHIP", "pending": false, "balanceMinor": 507575 },
+  { "date": "2026-12-05", "amountMinor": -120000, "description": "TRANSFER TO SAVINGS", "pending": false, "balanceMinor": 387575 },
+  { "date": "2026-12-11", "amountMinor": -1260, "description": "BLUE DOOR PHARMACY", "pending": false, "balanceMinor": 386315 }
+]

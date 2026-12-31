@@ -1,0 +1,5 @@
+[
+  { "date": "2026-12-29", "amountMinor": -18548, "description": "PAY/ORCHID BOOKS/ABCD/636209480996/APP", "pending": false, "reference": "REF000101", "balanceMinor": 24631552 },
+  { "date": "2026-12-28", "amountMinor": 10000100, "description": "MONTHLY PAY EXAMPLE WORKS", "pending": false, "reference": "REF000102", "balanceMinor": 24650100 },
+  { "date": "2026-12-15", "amountMinor": -350000, "description": "MAINTENANCE, BLOCK B", "pending": false, "reference": "REF000103", "balanceMinor": 14650000 }
+]

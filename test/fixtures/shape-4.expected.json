@@ -1,0 +1,6 @@
+[
+  { "date": "2026-06-08", "amountMinor": -12000, "description": "PAY-CEDAR DAIRY-MILK", "pending": false, "reference": "0000611200001", "balanceMinor": 4888000 },
+  { "date": "2026-06-09", "amountMinor": -200000, "description": "CASH MACHINE MARKET ROAD", "pending": false, "reference": "0000611200002", "balanceMinor": 4688000 },
+  { "date": "2026-06-30", "amountMinor": 1500050, "description": "XFER CR-ABCD0000037-SAMPLE HOLDER", "pending": false, "reference": "X000611200003", "balanceMinor": 6188050 },
+  { "date": "2026-06-30", "amountMinor": -25000, "description": "CARD MAPLE HARDWARE, UNIT 4", "pending": false, "reference": "0000611200004", "balanceMinor": 6163050 }
+]
