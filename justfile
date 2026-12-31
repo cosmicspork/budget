@@ -1,3 +1,6 @@
+# Read BUDGET_HOSTNAME, ACCESS_TEAM_DOMAIN and ACCESS_AUD from a git-ignored .env, if there is one
+set dotenv-load
+
 # Show available recipes
 default:
     @just --list

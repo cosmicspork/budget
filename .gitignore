@@ -5,6 +5,7 @@ dist
 .dev.vars
 .env
 .env.*
+!.env.example
 
 # The design mockup is kept beside the code, not in it.
 docs/mockup/

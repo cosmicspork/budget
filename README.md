@@ -94,9 +94,11 @@ given both Access values the Worker refuses every request. Set up once:
 
 The workflow hides Wrangler's output, because the logs are public and it can
 contain account details. For the first deploy, and to see why a later one failed,
-deploy from your own machine, where the output stays in your terminal. Put `BUDGET_HOSTNAME`, `ACCESS_TEAM_DOMAIN`
-and `ACCESS_AUD` in your environment (and be signed in to Wrangler, or set the
-two Cloudflare values), then run:
+deploy from your own machine, where the output stays in your terminal. Copy
+`.env.example` to `.env` and fill in `BUDGET_HOSTNAME`, `ACCESS_TEAM_DOMAIN` and
+`ACCESS_AUD`; `just` reads that file, and git ignores it. Sign in with
+`bunx wrangler login` (or set the two Cloudflare values in your environment),
+then run:
 
 ```sh
 just deploy
