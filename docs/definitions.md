@@ -64,6 +64,14 @@ account and is marked pending. The payment of -250.00 becomes money coming in.
 | `checkBalance.direction` | `held` (the balance rises with money coming in) or `owed` (it rises with money going out). |
 | `checkBalance.order` | `oldest-first` or `newest-first`: the order of the rows in the file. |
 
+## Two formats for one kind of file
+
+One bank may export every account with the same header, and still show spending
+as positive for a card and as negative for the rest. Write a format for each,
+with the same `recognise`, and give each account its own. A file that formats of
+several accounts recognise is not guessed at: the upload asks which account it
+is for, and reads it with that account's format.
+
 ## Telling transactions apart
 
 Every posted row must have what `identity` names, or the whole file is refused;

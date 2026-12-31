@@ -4,7 +4,7 @@
 import { identityKeys } from "../ingest/identity";
 import { ingestRows, type Ingested } from "../ingest/ingest";
 import type { Definition } from "../parse/definition";
-import { matchDefinition, parseFile } from "../parse/index";
+import { matchDefinitions, parseFile } from "../parse/index";
 import { unzip, ZipTooLarge } from "../parse/unzip";
 import type { Account, ParsedRow } from "../types";
 import { refile } from "../rules/refile";
@@ -104,10 +104,16 @@ function decide(sql: SqlStorage, item: Item): Decision {
   if ("reason" in item) return { reason: item.reason };
   const all = accounts(sql);
   const named = item.chosen === null ? undefined : all.find(({ id }) => String(id) === item.chosen);
-  const formats = definitions(sql);
-  // The named account's own format first, in case another recognises the file too.
-  const definition = matchDefinition(formats.filter(({ id }) => id === named?.definitionId), item.filename, item.bytes)
-    ?? matchDefinition(formats, item.filename, item.bytes);
+  const recognising = matchDefinitions(definitions(sql), item.filename, item.bytes);
+  const reads = (account: Account) => recognising.some(({ id }) => id === account.definitionId);
+  const readers = all.filter(reads);
+  const inUse = new Set(readers.map(({ definitionId }) => definitionId));
+  // Formats that read one kind of file differently: only the account says which is meant.
+  if (item.chosen === null && inUse.size > 1) return { needsAccount: readers.map(({ id, name }) => ({ id, name })) };
+  // The named account's own format first, then one that an account uses, in case another recognises the file too.
+  const definition = recognising.find(({ id }) => id === named?.definitionId)
+    ?? recognising.find(({ id }) => inUse.has(id))
+    ?? recognising[0];
   if (!definition) return { reason: "Format not recognised. Nothing was imported." };
   const parsed = parseFile(definition, item.bytes);
   if (!parsed.ok) return { reason: parsed.reason };

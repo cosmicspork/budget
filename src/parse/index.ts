@@ -14,9 +14,14 @@ const HEAD_BYTES = 4096;
 
 /** The first definition that recognises the file, from its name and first 4 KB. */
 export function matchDefinition(defs: Definition[], filename: string, bytes: Uint8Array): Definition | null {
+  return matchDefinitions(defs, filename, bytes)[0] ?? null;
+}
+
+/** Every definition that recognises the file. Two may, when one bank's exports share a header. */
+export function matchDefinitions(defs: Definition[], filename: string, bytes: Uint8Array): Definition[] {
   const head = decodeHead(bytes, HEAD_BYTES);
-  if (head.includes("\0")) return null;
-  return defs.find((def) => recognises(def, filename, head)) ?? null;
+  if (head.includes("\0")) return [];
+  return defs.filter((def) => recognises(def, filename, head));
 }
 
 /** Every row of the file, or the reason none of it can be imported. */

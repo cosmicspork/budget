@@ -169,6 +169,30 @@ describe("uploading", () => {
     expect(await txCount()).toBe(0);
   });
 
+  it("asks which account when two formats read the same kind of file", async () => {
+    // One bank's exports can share a header and still differ in which way spending is signed.
+    const unflipped: Definition = { ...shape1, id: "shape-0-unflipped", name: "Account with pending rows", amount: { style: "signed" } };
+    const bank = await account(unflipped, "Bank");
+    const card = await account(shape1, "Card");
+    expect(await upload({ "a.csv": csv1 })).toEqual([{
+      filename: "a.csv", imported: false, needsAccount: [{ id: bank, name: "Bank" }, { id: card, name: "Card" }],
+    }]);
+    expect(await txCount()).toBe(0);
+    expect((await upload({ "a.csv": csv1 }, { "a.csv": card }))[0]).toMatchObject({ imported: true, accountId: card, added: 4 });
+    expect((await upload({ "a.csv": csv1 }, { "a.csv": bank }))[0]).toMatchObject({ imported: true, accountId: bank, added: 4 });
+    expect(await query("SELECT account_id, amount_minor FROM transactions WHERE description = 'PAYMENT RECEIVED THANK YOU' ORDER BY account_id")).toEqual([
+      { account_id: bank, amount_minor: -25000 }, { account_id: card, amount_minor: 25000 },
+    ]);
+  });
+
+  it("reads a file with the format that an account uses, when another format recognises it too", async () => {
+    const unflipped: Definition = { ...shape1, id: "shape-0-unflipped", name: "Account with pending rows", amount: { style: "signed" } };
+    await post("/api/definitions", unflipped);
+    const card = await account(shape1, "Card");
+    expect((await upload({ "a.csv": csv1 }))[0]).toMatchObject({ imported: true, accountId: card, added: 4 });
+    expect(await query("SELECT amount_minor FROM transactions WHERE description = 'PAYMENT RECEIVED THANK YOU'")).toEqual([{ amount_minor: 25000 }]);
+  });
+
   it("asks which account when a definition is shared by two accounts", async () => {
     const mine = await account(shape1, "Mine");
     const theirs = await account(shape1, "Theirs");
